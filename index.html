@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Matur Jewelry</title>
+    <script src="https://telegram.org/js/telegram-web-app.js"></script>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            margin: 0;
+            padding: 15px;
+            background-color: var(--tg-theme-bg-color, #ffffff);
+            color: var(--tg-theme-text-color, #000000);
+        }
+        h1 { text-align: center; font-size: 22px; margin-bottom: 20px; }
+        .catalog { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; padding-bottom: 80px; }
+        .item {
+            background: var(--tg-theme-secondary-bg-color, #f5f5f5);
+            border-radius: 12px; padding: 10px; text-align: center;
+            display: flex; flex-direction: column; justify-content: space-between;
+        }
+        .item img {
+            width: 100%; height: 140px; object-fit: cover; border-radius: 8px; margin-bottom: 8px;
+            cursor: pointer; /* Показывает, что на картинку можно нажать */
+        }
+        .item h3 { font-size: 14px; margin: 0 0 5px; }
+        .item .desc { 
+            font-size: 11px; 
+            color: var(--tg-theme-hint-color, #888888); 
+            margin-bottom: 10px; 
+            flex-grow: 1; 
+            line-height: 1.3;
+        }
+        .item p { font-size: 14px; font-weight: bold; margin: 0 0 10px; }
+        .btn {
+            background-color: var(--tg-theme-button-color, #3390ec);
+            color: var(--tg-theme-button-text-color, #ffffff);
+            border: none; padding: 8px 5px; border-radius: 8px; font-weight: bold; cursor: pointer; width: 100%;
+        }
+
+        /* --- СТИЛИ ДЛЯ ПОЛНОЭКРАННОЙ КАРТИНКИ --- */
+        .modal {
+            display: none; /* Скрыто по умолчанию */
+            position: fixed; 
+            z-index: 1000; 
+            left: 0;
+            top: 0;
+            width: 100%; 
+            height: 100%; 
+            background-color: rgba(0,0,0,0.85); /* Полупрозрачный черный фон */
+            backdrop-filter: blur(5px);
+        }
+        .modal-content {
+            margin: auto;
+            display: block;
+            max-width: 90%;
+            max-height: 80vh;
+            border-radius: 12px;
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            box-shadow: 0 4px 20px rgba(0,0,0,0.5);
+        }
+        .close {
+            position: absolute;
+            top: 20px;
+            right: 25px;
+            color: #ffffff;
+            font-size: 35px;
+            font-weight: bold;
+            cursor: pointer;
+            z-index: 1001;
+        }
+    </style>
+</head>
+<body>
+
+    <h1>🌷 Каталог Matur Jewelry</h1>
+    <div class="catalog" id="catalog"></div>
+
+    <div id="imageModal" class="modal" onclick="closeModal()">
+        <span class="close">&times;</span>
+        <img class="modal-content" id="fullImage">
+    </div>
+
+    <script>
+        let tg = window.Telegram.WebApp;
+        tg.expand(); 
+
+        // ИСПРАВЛЕННАЯ СТРОЧКА (с закрывающей кавычкой)
+        const img1 = "https://i.postimg.cc/fTfvVCrq/1.jpg";
+        const img2 = "https://i.postimg.cc/8Pmb740K/2.jpg";
+        const img3 = "https://i.postimg.cc/CLs4R7Qc/3.jpg";
+        const img4 = "https://i.postimg.cc/TYJcK049/4.jpg";
+        const img5 = "https://i.postimg.cc/wTQk12Gk/5.jpg";
+        const img6 = "https://i.postimg.cc/FsVxYpBg/6.jpg";
+        const img7 = "https://i.postimg.cc/qMxGNw5x/7.jpg";
+        const img8 = "https://i.postimg.cc/SNfGndv9/8.jpg";
+        const img9 = "https://i.postimg.cc/sD4JMmNZ/9.jpg";
+        const img10 = "https://i.postimg.cc/ZKScY2VH/10.jpg";
+        const img11 = "https://i.postimg.cc/wTpVxZ0V/11.jpg";
+        const img12 = "https://i.postimg.cc/YqH32ZbN/12.jpg";
+        const img13 = "https://i.postimg.cc/pXHZV4qf/13.jpg";
+        const img14 = "https://i.postimg.cc/bNhTYW3Q/14.jpg";
+        const img15 = "https://i.postimg.cc/Kv2NcwJL/15.jpg";
+        const img16 = "https://i.postimg.cc/c4Sm12Xn/16.jpg";
+        const img17 = "https://i.postimg.cc/5NV39Tnz/17.jpg";
+        const img18 = "https://i.postimg.cc/sDrcfqwQ/18.jpg";
+        const img19 = "https://i.postimg.cc/5NV39Tny/19.jpg";
+        const img20 = "https://i.postimg.cc/J4Lq7vPh/20.jpg";
+        const img21 = "https://i.postimg.cc/wTpVxZ0T/21.jpg";
+        const img22 = "https://i.postimg.cc/rFkJy3Qy/22.jpg";
+        const img23 = "https://i.postimg.cc/xT2Rjhtf/23.jpg";
+        const img24 = "https://i.postimg.cc/BQ0gZkMs/24.jpg";
+
+        const products = [
+            { id: 1, name: "Цветочная эмаль", desc: "Широкие серьги с белой эмалью и нежным цветочным узором.", price: 300, image: img1 },
+            { id: 2, name: "Леопардовое сердце", desc: "Дерзкие пусеты-сердечки с бархатистым принтом.", price: 300, image: img2 },
+            { id: 3, name: "Готическая романтика", desc: "Изящные серебристые серьги-подвески с ажурными сердечками.", price: 300, image: img3 },
+            { id: 4, name: "Серебряные крылья", desc: "Лаконичные серьги в форме абстрактных крыльев на каждый день.", price: 300, image: img4 },
+            { id: 5, name: "Крылья со сферой", desc: "Серьги в форме изящных крыльев с гладкой бусиной.", price: 300, image: img5 },
+            { id: 6, name: "Асимметричная гармония", desc: "На одной стороне сердечко, на другой — цепочка с жемчужиной.", price: 300, image: img6 },
+            { id: 7, name: "Королевская лилия", desc: "Утонченные серьги с подвеской флёр-де-лис.", price: 300, image: img7 },
+            { id: 8, name: "Сердце со сферой", desc: "Ажурные сердечки, дополненные подвеской-шариком.", price: 300, image: img8 },
+            { id: 9, name: "Восточная сказка", desc: "Серьги с утонченным орнаментом и каплевидной вставкой.", price: 300, image: img9 },
+            { id: 10, name: "Королевская лазурь", desc: "Элегантные серьги в форме лилии с ярким синим камнем.", price: 300, image: img10 },
+            { id: 11, name: "Золотые птицы", desc: "Колечки с подвесками в виде крыльев с белой эмалью.", price: 300, image: img11 },
+            { id: 12, name: "Бирюзовое сердце", desc: "Асимметричный набор: сердечко и подвеска с крылом.", price: 300, image: img12 },
+            { id: 13, name: "Рубиновый орнамент", desc: "Пусеты из золотистого металла с красной эмалью.", price: 300, image: img13 },
+            { id: 14, name: "Сапфировый орнамент", desc: "Пусеты с золотистой окантовкой и синей эмалью.", price: 300, image: img14 },
+            { id: 15, name: "Белоснежный орнамент", desc: "Нежные пусеты-орнаменты со вставкой из белой эмали.", price: 300, image: img15 },
+            { id: 16, name: "Винтажная мозаика", desc: "Подвески овальной формы на благородном бордовом фоне.", price: 300, image: img16 },
+            { id: 17, name: "Восточная капля", desc: "Серебристые серьги-капли с черненым орнаментом.", price: 300, image: img17 },
+            { id: 18, name: "Узорные пластины", desc: "Длинные акцентные серьги с ритмичным узором.", price: 300, image: img18 },
+            { id: 19, name: "Малахитовый орнамент", desc: "Серьги-подвески, украшенные изумрудно-зеленой эмалью.", price: 300, image: img19 },
+            { id: 20, name: "Сердце Востока", desc: "Серебристые серьги с красивым резным орнаментом внутри.", price: 300, image: img20 },
+            { id: 21, name: "Синее сердце", desc: "Синее сердечко с узором и расписная бусина.", price: 900, image: img21 },
+            { id: 22, name: "Розовые бутоны", desc: "Розовые эмалевые колокольчики с жемчужиной.", price: 900, image: img22 },
+            { id: 23, name: "Хрустальная лилия", desc: "Пусеты, полностью усыпанные сверкающими камнями.", price: 400, image: img23 },
+            { id: 24, name: "Подарочный бокс", desc: "Мятная коробочка. Идеальное оформление подарка!", price: 100, image: img24 }
+        ];
+
+        let cart = [];
+        const catalogDiv = document.getElementById('catalog');
+        
+        products.forEach(item => {
+            const div = document.createElement('div');
+            div.className = 'item';
+            // Добавили событие onclick прямо на картинку
+            div.innerHTML = `
+                <img src="${item.image}" alt="${item.name}" onclick="openModal('${item.image}')">
+                <h3>${item.name}</h3>
+                <div class="desc">${item.desc}</div>
+                <p>${item.price} руб.</p>
+                <button class="btn" onclick="addToCart(${item.id}, '${item.name}', ${item.price})">🛒 Добавить</button>
+            `;
+            catalogDiv.appendChild(div);
+        });
+
+        // --- ЛОГИКА КОРЗИНЫ ---
+        function addToCart(id, name, price) {
+            cart.push({ id, name, price });
+            if (tg.HapticFeedback) {
+                tg.HapticFeedback.impactOccurred('light'); 
+            }
+            updateMainButton();
+        }
+
+        function updateMainButton() {
+            if (cart.length > 0) {
+                let total = cart.reduce((sum, item) => sum + item.price, 0);
+                tg.MainButton.text = `🛍 ОФОРМИТЬ ЗАКАЗ (${total} руб.)`;
+                tg.MainButton.show();
+            } else {
+                tg.MainButton.hide();
+            }
+        }
+
+        tg.MainButton.onClick(() => {
+            tg.sendData(JSON.stringify(cart));
+            tg.close(); 
+        });
+
+        // --- ЛОГИКА ПОЛНОЭКРАННОЙ КАРТИНКИ ---
+        function openModal(imgSrc) {
+            if (tg.HapticFeedback) {
+                tg.HapticFeedback.selectionChanged(); // Легкая вибрация при открытии фото
+            }
+            document.getElementById('imageModal').style.display = "block";
+            document.getElementById('fullImage').src = imgSrc;
+        }
+
+        function closeModal() {
+            document.getElementById('imageModal').style.display = "none";
+        }
+    </script>
+</body>
+</html>
